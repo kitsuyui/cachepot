@@ -2,6 +2,8 @@
 coverage:
   paths:
     - coverage.xml
+  # Fail the octocov check when total coverage drops below the floor.
+  acceptable: current >= 90%
 codeToTestRatio:
   code:
     - "**/*.py"
