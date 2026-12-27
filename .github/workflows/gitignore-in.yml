@@ -15,4 +15,4 @@ permissions:
 
 jobs:
   update-gitignore:
-    uses: kitsuyui/gh-actions-workflows/.github/workflows/gitignore-in.yml@3874e5c0099564ba480453ac8ee8757bbf9e5b0c
+    uses: kitsuyui/gh-actions-workflows/.github/workflows/gitignore-in.yml@6367380389f0448c7b4821163cfea27e930db5a3
