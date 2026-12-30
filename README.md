@@ -15,6 +15,12 @@ Yet another Python cache library. This has Python 3 typing hints.
 $ pip install cachepot
 ```
 
+The Redis backend needs the optional `redis` dependency. Install it with the `redis` extra:
+
+```
+$ pip install "cachepot[redis]"
+```
+
 ## Usage
 
 ```python
@@ -89,12 +95,12 @@ rejected on `save()`, and `load()` checks the backend-side size before
 materializing the payload into process memory. You can override the limit
 per backend instance when your application has a different budget.
 
-`SQLiteCacheBackend` also bounds its row count with
-`max_entries=10_000` by default. A write beyond the limit evicts existing
-entries closest to expiry while retaining the entry just written. Set a
-different positive limit for another storage budget, or use `None` to opt out.
-The limit is enforced on every write, including after an existing database is
-reopened.
+`SQLiteCacheBackend` has no row limit by default (`max_entries=None`).
+To limit the number of entries, pass a positive integer, for example
+`SQLiteCacheBackend("cache.db", max_entries=10_000)`. Each write keeps the
+new entry and evicts entries closest to expiry until the cache fits the limit.
+This also applies to the first write after reopening an existing database
+with a limit.
 
 - Python3 typing supports
 - namespaces
@@ -105,17 +111,17 @@ reopened.
 
 ### Serializers
 
-- str ... [cachepot.serializer.str.StringSerializer](https://github.com/kitsuyui/cachepot/blob/master/cachepot/serializer/str.py)
-- [pickle](https://docs.python.org/3/library/pickle.html) ... [cachepot.serializer.pickle.PickleSerializer](https://github.com/kitsuyui/cachepot/blob/master/cachepot/serializer/pickle.py)
-- [JSON](https://tools.ietf.org/html/rfc8259) ... [cachepot.serializer.json.JSONSerializer](https://github.com/kitsuyui/cachepot/blob/master/cachepot/serializer/json.py)
+- str ... [cachepot.serializer.str.StringSerializer](https://github.com/kitsuyui/cachepot/blob/main/cachepot/serializer/str.py)
+- [pickle](https://docs.python.org/3/library/pickle.html) ... [cachepot.serializer.pickle.PickleSerializer](https://github.com/kitsuyui/cachepot/blob/main/cachepot/serializer/pickle.py)
+- [JSON](https://tools.ietf.org/html/rfc8259) ... [cachepot.serializer.json.JSONSerializer](https://github.com/kitsuyui/cachepot/blob/main/cachepot/serializer/json.py)
 
 And more serializers you can define.
 
 ### Backends
 
-- Save to files ... [cachepot.backend.filesystem.FileSystemCacheBackend](https://github.com/kitsuyui/cachepot/blob/master/cachepot/backend/filesystem.py)
-- Save to SQLite3 DB records ... [cachepot.backend.sqlite.SQLiteCacheBackend](https://github.com/kitsuyui/cachepot/blob/master/cachepot/backend/sqlite.py)
-- Save to Redis DB ... [cachepot.backend.redis.RedisCacheBackend](https://github.com/kitsuyui/cachepot/blob/master/cachepot/backend/redis.py)
+- Save to files ... [cachepot.backend.filesystem.FileSystemCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/filesystem.py)
+- Save to SQLite3 DB records ... [cachepot.backend.sqlite.SQLiteCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/sqlite.py)
+- Save to Redis DB (requires `pip install "cachepot[redis]"`) ... [cachepot.backend.redis.RedisCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/redis.py)
 
 Of course you can define own backend.
 

@@ -17,7 +17,6 @@ ConnectionLike = str | pathlib.Path | sqlite3.Connection
 
 _SCHEMA_VERSION = 2
 _AUTOMATIC_EXPIRED_CLEANUP_INTERVAL = to_timedelta(60)
-DEFAULT_MAX_ENTRIES = 10_000
 
 
 def _migrate_to_v2(conn: sqlite3.Connection) -> None:
@@ -90,7 +89,7 @@ class SQLiteCacheBackend(CacheBackendProtocol):
         conn: ConnectionLike,
         *,
         max_entry_bytes: int = DEFAULT_MAX_ENTRY_BYTES,
-        max_entries: int | None = DEFAULT_MAX_ENTRIES,
+        max_entries: int | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         _validate_max_entries(max_entries)

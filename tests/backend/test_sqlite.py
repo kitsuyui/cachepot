@@ -10,7 +10,7 @@ import pytest
 
 import cachepot.backend.sqlite as sqlite_backend
 from cachepot.backend import CacheEntryTooLargeError
-from cachepot.backend.sqlite import DEFAULT_MAX_ENTRIES, SQLiteCacheBackend
+from cachepot.backend.sqlite import SQLiteCacheBackend
 
 _CONTROLLED_CURRENT_TIME: list[datetime] = [datetime(1970, 1, 1)]
 _CONTROLLED_LOCK_TIME: list[datetime] = [datetime(1970, 1, 1)]
@@ -323,9 +323,25 @@ INSERT INTO cachepot
             cachestore.load(b"k")
 
 
-def test_max_entries_has_a_finite_default() -> None:
-    with SQLiteCacheBackend(":memory:") as backend:
-        assert backend.max_entries == DEFAULT_MAX_ENTRIES
+def test_reopening_without_a_limit_preserves_unexpired_entries(
+    tmp_path: pathlib.Path,
+) -> None:
+    path = tmp_path / "cache.db"
+    with SQLiteCacheBackend(path, max_entries=None) as backend:
+        expiry = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+        backend.conn.executemany(
+            "INSERT INTO cachepot (key, value, expire_at) VALUES (?, ?, ?)",
+            ((str(i).encode(), b"v", expiry) for i in range(10_000)),
+        )
+        backend.conn.commit()
+
+    with SQLiteCacheBackend(path) as backend:
+        backend.save(b"new", b"v", expire_seconds=60)
+        count = backend.conn.execute(
+            "SELECT count(*) FROM cachepot",
+        ).fetchone()
+        assert count == (10_001,)
+        assert backend.load(b"new") == b"v"
 
 
 def test_max_entries_evicts_existing_entry_closest_to_expiry() -> None:
