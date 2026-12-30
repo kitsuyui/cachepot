@@ -15,6 +15,12 @@ Yet another Python cache library. This has Python 3 typing hints.
 $ pip install cachepot
 ```
 
+The Redis backend needs the optional `redis` dependency. Install it with the `redis` extra:
+
+```
+$ pip install "cachepot[redis]"
+```
+
 ## Usage
 
 ```python
@@ -108,7 +114,7 @@ And more serializers you can define.
 
 - Save to files ... [cachepot.backend.filesystem.FileSystemCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/filesystem.py)
 - Save to SQLite3 DB records ... [cachepot.backend.sqlite.SQLiteCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/sqlite.py)
-- Save to Redis DB ... [cachepot.backend.redis.RedisCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/redis.py)
+- Save to Redis DB (requires `pip install "cachepot[redis]"`) ... [cachepot.backend.redis.RedisCacheBackend](https://github.com/kitsuyui/cachepot/blob/main/cachepot/backend/redis.py)
 
 Of course you can define own backend.
 
