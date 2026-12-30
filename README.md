@@ -95,6 +95,13 @@ rejected on `save()`, and `load()` checks the backend-side size before
 materializing the payload into process memory. You can override the limit
 per backend instance when your application has a different budget.
 
+`SQLiteCacheBackend` has no row limit by default (`max_entries=None`).
+To limit the number of entries, pass a positive integer, for example
+`SQLiteCacheBackend("cache.db", max_entries=10_000)`. Each write keeps the
+new entry and evicts entries closest to expiry until the cache fits the limit.
+This also applies to the first write after reopening an existing database
+with a limit.
+
 - Python3 typing supports
 - namespaces
 - Proxy method
